@@ -1,0 +1,39 @@
+name: Stage B
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make the app independent
+        run: |
+          python3 - <<'PY'
+          import glob, os, pathlib
+          repo = os.environ["GITHUB_REPOSITORY"]
+          main = "V2rayNG/app/src/main/"
+          def sub(path, old, new):
+              p = pathlib.Path(path)
+              s = p.read_text(encoding="utf-8")
+              if old not in s:
+                  raise SystemExit(f"Not found in {path}: {old}")
+              p.write_text(s.replace(old, new), encoding="utf-8")
+          new_id = "io.github.s3b3h.pattng"
+          sub("V2rayNG/app/build.gradle.kts", 'applicationId = "com.patterniha.pattng"', f'applicationId = "{new_id}"')
+          sub(main + "res/xml/shortcuts.xml", 'android:targetPackage="com.patterniha.pattng"', f'android:targetPackage="{new_id}"')
+          sub(main + "java/com/v2ray/ang/util/Utils.kt", 'startsWith("com.patterniha.pattng")', f'startsWith("{new_id}")')
+          sub(main + "java/com/v2ray/ang/AppConfig.kt", "$GITHUB_URL/patterniha/PattNG", "$GITHUB_URL/" + repo)
+          sub(main + "java/com/v2ray/ang/AppConfig.kt", "api.github.com/repos/patterniha/PattNG/", f"api.github.com/repos/{repo}/")
+          for f in glob.glob(main + "res/values*/strings.xml"):
+              p = pathlib.Path(f)
+              s = p.read_text(encoding="utf-8")
+              p.write_text(s.replace('translatable="false">PattNG<', 'translatable="false">PattNG Plus<'), encoding="utf-8")
+          PY
+      - name: Save changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Independent app id and name"
+          git push
