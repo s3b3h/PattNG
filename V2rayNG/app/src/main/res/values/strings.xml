@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="title_speed_test" translatable="false">Speed test</string>
     <string name="app_name" translatable="false">PattNG Plus</string>
     <string name="app_widget_name">Switch</string>
     <string name="app_tile_name">Switch</string>
