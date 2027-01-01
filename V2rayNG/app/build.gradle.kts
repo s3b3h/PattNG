@@ -20,7 +20,7 @@ android {
     ndkVersion = providers.gradleProperty("NDK_VERSION").getOrElse("30.0.16248370")
 
     defaultConfig {
-        applicationId = "com.patterniha.pattng"
+        applicationId = "io.github.s3b3h.pattng"
         minSdk = 29
         targetSdk = 37
         versionCode = 769
